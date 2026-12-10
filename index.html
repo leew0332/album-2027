@@ -168,7 +168,7 @@ body{font-size:16px}
 <body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="#top">상왕십리 전세</a><nav class="topnav" aria-label="칸 바로가기"><a href="#listings">새 매물</a><a href="#deals">국토부 계약</a><a href="#apt-1">하이베르</a><a href="#apt-2">쉐르빌</a><a href="#apt-3">왕십리KCC</a><a href="#apt-4">지웰</a><a href="#apt-5">신당KCC</a></nav></div></header>
 <div class="wrap" id="top">
-<p class="meta">마지막 갱신 2026-12-10 11:26 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
+<p class="meta">마지막 갱신 2026-12-10 11:28 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
 <div class="top-grid"><div class="top-left">
 <section class="card" id="listings"><h2>새 매물 알림</h2>
 <p class="desc">네이버부동산·호갱노노(직방)에서 새 매물 알림이 오면 여기에 쌓입니다 · 실제 호가는 '매물 보기'에서 확인</p>
@@ -216,13 +216,7 @@ body{font-size:16px}
           var map = new kakao.maps.Map(el, {center: new kakao.maps.LatLng(S.lat, S.lng), level: 4});
           map.setZoomable(false);
           if (innerWidth >= 600) map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
-          else {  // 휴대폰: 큰 확대 막대 대신 오른쪽 아래 작은 +/- 버튼(표시를 가리지 않게)
-            var z = document.createElement('div'); z.className = 'kzoom';
-            z.innerHTML = '<button type="button" aria-label="확대">+</button><button type="button" aria-label="축소">−</button>';
-            z.children[0].onclick = function(){ map.setLevel(map.getLevel() - 1, {animate: true}); };
-            z.children[1].onclick = function(){ map.setLevel(map.getLevel() + 1, {animate: true}); };
-            el.appendChild(z);
-          }
+          else map.setDraggable(false);  // 휴대폰: 고정 그림처럼(페이지 스크롤이 지도에 갇히지 않게). 크게 보기는 아래 링크
           var b = new kakao.maps.LatLngBounds();
           function add(pos, node){ new kakao.maps.CustomOverlay({position: pos, content: node, yAnchor: 0.5, xAnchor: 0.5, map: map}); b.extend(pos); }
           P.forEach(function(p){
