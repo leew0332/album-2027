@@ -51,7 +51,11 @@ h3 .cnt{color:var(--sub);font-weight:400;font-size:13px}
 .kpin{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid #111827;border-radius:999px;padding:2px 9px 2px 2px;font:600 13px/1.2 inherit;color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 .kpin .kn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111827;color:#fff;font-size:12px}
 .kpin.st{border-color:#00a84d;cursor:default} .kpin.st .kn{background:#00a84d}
-.kmap.far .kpin:not(.st) .kt{display:none} .kmap.far .kpin:not(.st){padding:2px}
+.kpin .mo{display:none} .kpin i{font-style:normal}
+.kmap-legend{display:none;margin:8px 2px 0;font-size:14px;line-height:1.7;color:#374151}
+.kmap-legend a{color:inherit;text-decoration:none;white-space:nowrap} .kmap-legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#111827;color:#fff;font-size:12px;margin-right:2px}
+.kmap-legend .st{color:#00a84d}
+@media (max-width:599px){.kpin .kt{display:none} .kpin{padding:2px} .kpin .pc{display:none} .kpin .mo{display:inline} .kmap-legend:not([hidden]){display:block}}
 @media (max-width:480px){.kmap{height:320px}}
 .map img{width:100%;max-width:100%;height:auto;border-radius:12px;display:block;cursor:zoom-in}
 .map figcaption{margin-top:6px;color:var(--sub);font-size:13px}
@@ -162,7 +166,7 @@ body{font-size:16px}
 <body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="#top">상왕십리 전세</a><nav class="topnav" aria-label="칸 바로가기"><a href="#listings">새 매물</a><a href="#deals">국토부 계약</a><a href="#apt-1">하이베르</a><a href="#apt-2">쉐르빌</a><a href="#apt-3">왕십리KCC</a><a href="#apt-4">지웰</a><a href="#apt-5">신당KCC</a></nav></div></header>
 <div class="wrap" id="top">
-<p class="meta">마지막 갱신 2026-12-10 11:24 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
+<p class="meta">마지막 갱신 2026-12-10 11:25 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
 <div class="top-grid"><div class="top-left">
 <section class="card" id="listings"><h2>새 매물 알림</h2>
 <p class="desc">네이버부동산·호갱노노(직방)에서 새 매물 알림이 오면 여기에 쌓입니다 · 실제 호가는 '매물 보기'에서 확인</p>
@@ -191,12 +195,13 @@ body{font-size:16px}
 <figure id="map-fallback" style="margin-top:12px" hidden><a href="images/map.png" target="_blank" rel="noopener" data-lb="single" data-title="5개 단지 위치 지도" data-src="© OpenStreetMap 기여자" data-sub="" data-url=""><img src="images/map.png" alt="5개 단지 위치 지도"></a>
 <figcaption>지도 자료: © OpenStreetMap 기여자 · 누르면 크게 보기</figcaption></figure>
 <div id="kmap" class="kmap" aria-label="5개 단지와 상왕십리역 지도"></div>
+<p id="kmap-legend" class="kmap-legend" hidden><a href="#apt-1"><b>1</b> 하이베르</a> · <a href="#apt-2"><b>2</b> 쉐르빌</a> · <a href="#apt-3"><b>3</b> 왕십리KCC</a> · <a href="#apt-4"><b>4</b> 지웰</a> · <a href="#apt-5"><b>5</b> 신당KCC</a> · <span class="st">●</span> 상왕십리역</p>
 <script>
 (function(){
   var done = false, P = [{"n": 1, "t": "하이베르", "lat": 37.561362, "lng": 127.0228}, {"n": 2, "t": "쉐르빌", "lat": 37.564436, "lng": 127.034996}, {"n": 3, "t": "왕십리KCC", "lat": 37.560982, "lng": 127.026959}, {"n": 4, "t": "지웰", "lat": 37.560926, "lng": 127.031079}, {"n": 5, "t": "신당KCC", "lat": 37.56327, "lng": 127.025513}], S = {"lat": 37.56439, "lng": 127.02925};
   function fail(){ if (done) return; done = true;
-    var k = document.getElementById('kmap'), f = document.getElementById('map-fallback');
-    if (k) k.hidden = true; if (f) f.hidden = false; }
+    var k = document.getElementById('kmap'), f = document.getElementById('map-fallback'), g = document.getElementById('kmap-legend');
+    if (k) k.hidden = true; if (g) g.hidden = true; if (f) f.hidden = false; }
   window.__kfail = fail;
   var timer = setTimeout(function(){ if (!(window.kakao && kakao.maps && kakao.maps.Map)) fail(); }, 5000);
   window.__kinit = function(){
@@ -217,15 +222,17 @@ body{font-size:16px}
             a.addEventListener('click', function(){ var c = document.getElementById('apt-' + p.n); if (c) c.scrollIntoView({behavior: 'smooth'}); });
             add(new kakao.maps.LatLng(p.lat, p.lng), a);
           });
-          var s = document.createElement('div'); s.className = 'kpin st'; s.innerHTML = '<span class="kn">2</span><span class="kt">상왕십리역</span>';
+          var s = document.createElement('div'); s.className = 'kpin st'; s.innerHTML = '<span class="kn"><i class="pc">2</i><i class="mo">역</i></span><span class="kt">상왕십리역</span>';
           add(new kakao.maps.LatLng(S.lat, S.lng), s);
-          map.setBounds(b, 40, 40, 40, 40);
+          function pad(){ return innerWidth < 600 ? 20 : 40; }
+          map.setBounds(b, pad(), pad(), pad(), pad());
           done = true; clearTimeout(timer);
           var f = document.getElementById('map-fallback'); if (f) f.hidden = true;
-          function far(){ el.classList.toggle('far', map.getLevel() >= 5); }
-          kakao.maps.event.addListener(map, 'zoom_changed', far);
-          function fit(){ map.relayout(); map.setBounds(b, 40, 40, 40, 40); far(); }
-          addEventListener('resize', fit); setTimeout(fit, 300);
+          function fit(){ map.relayout(); var q = pad(); map.setBounds(b, q, q, q, q); }
+          var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(fit, 300); });
+          setTimeout(fit, 300);
+          var lg = document.getElementById('kmap-legend'); if (lg) lg.hidden = false;
+          window.__kmap = map;
           if ('IntersectionObserver' in window) {
             var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { fit(); io.disconnect(); } });
             io.observe(el);
