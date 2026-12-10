@@ -51,6 +51,7 @@ h3 .cnt{color:var(--sub);font-weight:400;font-size:13px}
 .kpin{display:inline-flex;align-items:center;gap:5px;background:#fff;border:2px solid #111827;border-radius:999px;padding:2px 9px 2px 2px;font:600 13px/1.2 inherit;color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 .kpin .kn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111827;color:#fff;font-size:12px}
 .kpin.st{border-color:#00a84d;cursor:default} .kpin.st .kn{background:#00a84d}
+.kmap.far .kpin:not(.st) .kt{display:none} .kmap.far .kpin:not(.st){padding:2px}
 @media (max-width:480px){.kmap{height:320px}}
 .map img{width:100%;max-width:100%;height:auto;border-radius:12px;display:block;cursor:zoom-in}
 .map figcaption{margin-top:6px;color:var(--sub);font-size:13px}
@@ -161,7 +162,7 @@ body{font-size:16px}
 <body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="#top">상왕십리 전세</a><nav class="topnav" aria-label="칸 바로가기"><a href="#listings">새 매물</a><a href="#deals">국토부 계약</a><a href="#apt-1">하이베르</a><a href="#apt-2">쉐르빌</a><a href="#apt-3">왕십리KCC</a><a href="#apt-4">지웰</a><a href="#apt-5">신당KCC</a></nav></div></header>
 <div class="wrap" id="top">
-<p class="meta">마지막 갱신 2026-12-10 11:23 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
+<p class="meta">마지막 갱신 2026-12-10 11:24 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
 <div class="top-grid"><div class="top-left">
 <section class="card" id="listings"><h2>새 매물 알림</h2>
 <p class="desc">네이버부동산·호갱노노(직방)에서 새 매물 알림이 오면 여기에 쌓입니다 · 실제 호가는 '매물 보기'에서 확인</p>
@@ -221,7 +222,9 @@ body{font-size:16px}
           map.setBounds(b, 40, 40, 40, 40);
           done = true; clearTimeout(timer);
           var f = document.getElementById('map-fallback'); if (f) f.hidden = true;
-          function fit(){ map.relayout(); map.setBounds(b, 40, 40, 40, 40); }
+          function far(){ el.classList.toggle('far', map.getLevel() >= 5); }
+          kakao.maps.event.addListener(map, 'zoom_changed', far);
+          function fit(){ map.relayout(); map.setBounds(b, 40, 40, 40, 40); far(); }
           addEventListener('resize', fit); setTimeout(fit, 300);
           if ('IntersectionObserver' in window) {
             var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { fit(); io.disconnect(); } });
