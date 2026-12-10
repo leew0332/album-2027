@@ -58,6 +58,8 @@ h3 .cnt{color:var(--sub);font-weight:400;font-size:13px}
 .kmap-legend a{color:inherit;text-decoration:none;white-space:nowrap} .kmap-legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#111827;color:#fff;font-size:12px;margin-right:2px}
 .kmap-legend .st{color:#00a84d}
 @media (max-width:599px){.kpin .kt{display:none} .kpin{padding:2px} .kpin .pc{display:none} .kpin .mo{display:inline} .kmap-legend:not([hidden]){display:block}}
+/* PC 에서도 이름표가 서로 닿으면 번호 원만 남기고 범례를 보인다(JS 가 .kmap.compact 를 붙임) */
+.kmap.compact .kpin .kt{display:none} .kmap.compact .kpin{padding:2px} .kmap.compact ~ .kmap-legend:not([hidden]){display:block}
 @media (max-width:480px){.kmap{height:320px}}
 .map img{width:100%;max-width:100%;height:auto;border-radius:12px;display:block;cursor:zoom-in}
 .map figcaption{margin-top:6px;color:var(--sub);font-size:13px}
@@ -168,7 +170,7 @@ body{font-size:16px}
 <body>
 <header class="topbar"><div class="topbar-in"><a class="brand" href="#top">상왕십리 전세</a><nav class="topnav" aria-label="칸 바로가기"><a href="#listings">새 매물</a><a href="#deals">국토부 계약</a><a href="#apt-1">하이베르</a><a href="#apt-2">쉐르빌</a><a href="#apt-3">왕십리KCC</a><a href="#apt-4">지웰</a><a href="#apt-5">신당KCC</a><a href="#apt-6">대주파크빌</a></nav></div></header>
 <div class="wrap" id="top">
-<p class="meta">마지막 갱신 2026-12-10 12:20 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
+<p class="meta">마지막 갱신 2026-12-10 12:22 · 1시간마다 자동 갱신 · 국토부 자료 2026-01–2026-11</p>
 <div class="top-grid"><div class="top-left">
 <section class="card" id="listings"><h2>새 매물 알림</h2>
 <p class="desc">네이버부동산·호갱노노(직방)에서 새 매물 알림이 오면 여기에 쌓입니다 · 실제 호가는 '매물 보기'에서 확인</p>
@@ -235,6 +237,17 @@ body{font-size:16px}
           var rt; addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(fit, 300); });
           setTimeout(fit, 300);
           var lg = document.getElementById('kmap-legend'); if (lg) lg.hidden = false;
+          function chk(){  // 이름표가 닿는지 재서, 닿으면 번호 원만(compact)
+            el.classList.remove('compact');
+            var r = [].map.call(el.querySelectorAll('.kpin'), function(x){ return x.getBoundingClientRect(); }), hit = false;
+            for (var i = 0; i < r.length && !hit; i++) for (var j = i + 1; j < r.length; j++) {
+              var A = r[i], B = r[j];
+              if (A.left < B.right + 4 && B.left < A.right + 4 && A.top < B.bottom + 2 && B.top < A.bottom + 2) { hit = true; break; }
+            }
+            if (hit) el.classList.add('compact');
+          }
+          kakao.maps.event.addListener(map, 'idle', function(){ setTimeout(chk, 50); });
+          setTimeout(chk, 600);
           window.__kmap = map;
           if ('IntersectionObserver' in window) {
             var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting) { fit(); io.disconnect(); } });
