@@ -747,7 +747,7 @@ html[data-tone=dark] .estate-ready .totop{background:var(--tint);color:var(--ink
 <header class="topbar"><div class="topbar-in"><a class="brand" href="#top"><span>부동산 </span>전세</a>
 <nav class="quick" aria-label="매물과 계약"><a href="#listings">새 매물</a><a href="#deals">국토부 계약</a></nav><nav class="topnav" aria-label="칸 바로가기"><a href="#apt-1">1 청계벽산</a><a href="#apt-2">2 마포더클래시</a><a href="#apt-3">3 신촌푸르지오</a><a href="#apt-4">4 신촌럭키</a><a href="#apt-5">5 서울역센트럴자이</a><a href="#apt-6">6 세운1단지</a><a href="#apt-7">7 왕십리금호어울림</a><a href="#apt-8">8 황학롯데캐슬</a><a href="#apt-9">9 세운2단지</a><a href="#apt-10">10 삼성VB동</a><a href="#apt-11">11 강변SK뷰</a><a href="#apt-12">12 우리유앤미</a><a href="#apt-13">13 충림예하임</a><a href="#apt-14">14 쉐르빌</a><a href="#apt-15">15 대원캐슬빌</a><a href="#apt-16">16 삼성파크빌</a><a href="#apt-17">17 우성2차</a><a href="#apt-18">18 청계랜드힐</a><a href="#apt-19">19 모노퍼스</a><a href="#apt-20">20 센트라스</a><a href="#apt-21">21 청계대주파크빌</a></nav></div></header>
 <div class="wrap" id="top">
-<p class="meta">마지막 갱신 2026-12-24 17:02 · 자동 갱신 · 국토부 자료 2026-01–2026-12</p>
+<p class="meta">마지막 갱신 2026-12-24 17:22 · 자동 갱신 · 국토부 자료 2026-01–2026-12</p>
 <nav class="group-nav" aria-label="단지 분류"><a href="#group-1">직접 고른 단지</a><a href="#group-7">새로 찾은 후보</a><a href="#group-12">기존 단지</a><a href="#map">지도</a></nav>
 <h2 class="group-title" id="group-1">직접 고른 단지 <small>1–6번</small></h2><section class="card apt" id="apt-1" data-station="상왕십리역"
   data-name="청계벽산" data-limit="6.5억" data-registration="두 앱 관심·전세 알림 확인 · 공급 88.99㎡는 호갱노노 27평" data-cover="06.jpg">
@@ -1186,7 +1186,8 @@ html[data-tone=dark] .estate-ready .totop{background:var(--tint);color:var(--ink
           if (done) return;
           var el = document.getElementById('kmap');
           var map = new kakao.maps.Map(el, {center: new kakao.maps.LatLng(S[0].lat, S[0].lng), level: 7});
-          map.setZoomable(false);
+          map.setZoomable(false);  // 12-24: 마우스로 지도를 누르면 휠 확대·축소를 켜고, 지도 밖을 누르면 끈다(페이지 스크롤이 지도에 걸리지 않게)
+          document.addEventListener('pointerdown', function(ev){ if (ev.pointerType === 'mouse') map.setZoomable(el.contains(ev.target)); }, true);
           if (innerWidth >= 600) map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.LEFT);
           else map.setDraggable(false);  // 휴대폰: 고정 그림처럼(페이지 스크롤이 지도에 갇히지 않게). 크게 보기는 아래 링크
           var b = new kakao.maps.LatLngBounds(), pins = {};
@@ -1560,7 +1561,7 @@ function makeMap() {
   $('.mEnd',mapView).append($('.kmap-link a').cloneNode(true));
   mapView.addEventListener('click',event=>{
     const item = event.target.closest('[data-i]');
-    if (item) { pick(Number(item.dataset.i)); $(`[data-i="${chosen}"]`,mapView).focus({preventScroll:true}); }
+    if (item) { pick(Number(item.dataset.i)); showPin(); $(`[data-i="${chosen}"]`,mapView).focus({preventScroll:true}); }
   });
   window.__kpad = () => {
     const sheet = $('.mSheet',mapView).getBoundingClientRect().width;
@@ -1612,6 +1613,15 @@ function drawPins() {
   }
 }
 function pick(id) { chosen = id; drawMap(); }
+// 확대한 지도에서 고른 단지가 화면 밖이거나 단지 창에 가리면 보이는 자리 가운데로 옮긴다.
+function showPin() {
+  const map = window.__kmap, pin = window.__kpins?.[chosen];
+  if (!map || !pin) return;
+  const box = $('#kmap',mapView), sheet = $('.mSheet',mapView).getBoundingClientRect().width;
+  const at = map.getProjection().containerPointFromCoords(pin.overlay.getPosition());
+  const w = box.offsetWidth-(sheet?sheet+30:0), h = box.offsetHeight;
+  if (at.x<30 || at.x>w-30 || at.y<30 || at.y>h-30) map.panBy(at.x-w/2,at.y-h/2);
+}
 
 function cardRow(a) {
   return `<a class="cRow" href="${tabUrl(a.id)}">${image(a) || icon('House',32)}
